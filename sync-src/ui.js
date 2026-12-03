@@ -105,7 +105,10 @@ export function createUI(api) {
     } else {
       h += '<p>ログイン中: <b>' + esc(st.user.email) + '</b><br><span class="bs-soft" id="bs-stat"></span></p>'
         + '<div class="bs-row"><button type="button" class="bs-b pri" data-a="sync">今すぐ同期</button><button type="button" class="bs-b" data-a="signout">ログアウト</button><button type="button" class="bs-b" data-a="close">閉じる</button></div>'
-        + '<p class="bs-soft" style="margin-top:10px">ログアウトしても、この端末のデータは消えません。メモの写真はこの端末にだけ保存され、同期されません。</p>';
+        + '<p class="bs-soft" style="margin-top:10px">ログアウトしても、この端末のデータは消えません。メモの写真はこの端末にだけ保存され、同期されません。</p>'
+        + '<details><summary>クラウドのデータを削除</summary>'
+        + '<p class="bs-soft" style="margin-top:8px">クラウドに保存した学習データ・通知の設定と、このアプリへのGoogleログインの登録を削除します。<b>この端末のデータは残ります</b>。他の端末のデータも、その端末の中には残ります。元に戻すことはできません。</p>'
+        + '<div class="bs-row"><button type="button" class="bs-b danger" data-a="delcloud">クラウドのデータを削除する</button></div></details>';
     }
     h += '<details><summary>引き継ぎコード（手動バックアップ）</summary>'
       + '<p class="bs-soft" style="margin-top:8px">ログインできないときの予備の方法です。「コードを作る」で表示された文字列を別の端末に貼り付けて「コードから復元」を押すと、<b>その端末のデータはコードの内容に置き換わります</b>。</p>'
@@ -134,6 +137,14 @@ export function createUI(api) {
           else if (r && r.applied) location.reload();
           else if (r && r.pending) api.reloadApply();
         }
+        else if (a === 'delcloud') {
+          var yes = await confirmBox('クラウドの学習データとログインの登録を削除します。元に戻せません。よろしいですか？');
+          if (!yes) return;
+          b.disabled = true;
+          await api.deleteCloud();
+          closeOverlay();
+          await confirmBox('クラウドのデータを削除しました。この端末では、これまでどおりログインなしで使えます。', true);
+        }
         else if (a === 'export') {
           var code = JSON.stringify(api.exportCode());
           var ta = box.querySelector('#bs-code'); ta.value = code; ta.focus(); ta.select();
@@ -151,11 +162,11 @@ export function createUI(api) {
     });
   }
 
-  function confirmBox(msg) {
+  function confirmBox(msg, alertOnly) {
     return new Promise(function (resolve) {
       var prev = overlay;
       var o = el('div', { 'class': 'bs-ov', style: 'z-index:210' });
-      o.innerHTML = '<div class="bs-box"><p>' + esc(msg) + '</p><div class="bs-row" style="justify-content:flex-end"><button type="button" class="bs-b" data-a="n">キャンセル</button><button type="button" class="bs-b pri" data-a="y">OK</button></div></div>';
+      o.innerHTML = '<div class="bs-box"><p>' + esc(msg) + '</p><div class="bs-row" style="justify-content:flex-end">' + (alertOnly ? '' : '<button type="button" class="bs-b" data-a="n">キャンセル</button>') + '<button type="button" class="bs-b pri" data-a="y">OK</button></div></div>';
       o.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; o.remove(); resolve(b.dataset.a === 'y'); });
       document.body.appendChild(o);
       void prev;

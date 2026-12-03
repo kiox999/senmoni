@@ -2,11 +2,11 @@
  "name": "専門医試験 演習",
  "short_name": "専門医演習",
  "lang": "ja",
- "description": "内科・小児科・救急科の専門医試験演習",
+ "description": "内科・小児科・救急科の専門医試験を1つのアプリで演習（問題・一問一答・事典・段位認定）",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "orientation": "portrait",
+ "orientation": "any",
  "background_color": "#121822",
  "theme_color": "#1B5FC1",
  "icons": [

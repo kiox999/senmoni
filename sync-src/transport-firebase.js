@@ -2,7 +2,8 @@
 import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver,
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  deleteUser, reauthenticateWithPopup
 } from 'firebase/auth';
 import {
   initializeFirestore, doc, runTransaction, serverTimestamp, collection, addDoc,
@@ -24,6 +25,14 @@ export function createFirebaseTransport(cfg) {
     popupRedirectResolver: browserPopupRedirectResolver
   });
   var db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+  var staticP = null;
+  function fetchStatic() {
+    if (!staticP) staticP = fetch('data/stats.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('stats ' + r.status); return r.json(); })
+      .catch(function (e) { staticP = null; throw e; });
+    return staticP;
+  }
 
   function toUser(u) { return u ? { uid: u.uid, email: u.email || '', name: u.displayName || '' } : null; }
 
@@ -50,24 +59,51 @@ export function createFirebaseTransport(cfg) {
       }
     },
     signOut: function () { return signOut(auth); },
-    /* お問い合わせ: inquiries に1件追加する（ログイン不要。読み取りはコンソールからのみ） */
+    /* クラウドに保存した本人のデータとログイン情報を消す。
+       学習データ(users/<uid>/state/*)・通知の宛先(pushSubs)・最終学習日(pushAct)を消してから、Googleログインのアカウント自体を消す */
+    deleteCloud: async function () {
+      var u = auth.currentUser; if (!u) throw new Error('ログインしていません');
+      var uid = u.uid;
+      for (var id of ['global', 'naika', 'shouni', 'kyukyu']) await deleteDoc(doc(db, 'users', uid, 'state', id));
+      var subs = await getDocs(query(collection(db, 'pushSubs'), where('uid', '==', uid)));
+      for (var d of subs.docs) await deleteDoc(d.ref);
+      await deleteDoc(doc(db, 'pushAct', uid));
+      try { await deleteUser(u); }
+      catch (e) {
+        if (!(e && e.code === 'auth/requires-recent-login')) throw e;
+        /* 最後のログインから時間がたっていると、もう一度本人確認が要る */
+        await reauthenticateWithPopup(u, new GoogleAuthProvider());
+        await deleteUser(u);
+      }
+    },
+    /* お問い合わせ: inquiries に1件追加する（ログイン中のみ。読み取りはコンソールからのみ） */
+    /* ログインしていないときは Firestore に書かない（いたずらで書き込み枠を使い切られないように）。メール側だけで届く */
     sendInquiry: function (d) {
       var u = auth.currentUser;
+      if (!u) return Promise.reject(new Error('not signed in'));
       return addDoc(collection(db, 'inquiries'), Object.assign({}, d, { uid: u ? u.uid : '', createdAt: serverTimestamp() }));
     },
     /* 正答率の集計: 1人1問1回だけ。目印(qstatBy)と集計(qstats)を同時に書き、規則で整合性を確かめる */
     reportStat: function (uid, subj, qid, ok) {
       var id = subj + '_' + qid;
       var b = writeBatch(db);
-      b.set(doc(db, 'qstatBy', id + '_' + uid), { ok: !!ok });
+      /* 目印には正誤を入れない（誰がどう答えたかは残さない。正誤は集計 qstats の数だけに入る） */
+      b.set(doc(db, 'qstatBy', id + '_' + uid), { ok: true });
       b.set(doc(db, 'qstats', id), { subj: subj, qid: qid, n: increment(1), c: increment(ok ? 1 : 0) }, { merge: true });
       return b.commit();
     },
-    /* 回答数が min 以上の問題の集計値を取得する（単一フィールドの範囲検索なので複合インデックスは不要） */
+    /* 正答率の集計と作者の固定は、GitHub Actions が1日1回 data/stats.json に書き出したものを読む
+       （利用者ごとに Firestore を読まないので、人数が増えても無料枠を使わない。tools/export_stats.mjs） */
     fetchStats: async function (min) {
-      var snap = await getDocs(query(collection(db, 'qstats'), where('n', '>=', min)));
+      var j = await fetchStatic();
       var rows = [];
-      snap.forEach(function (d) { var x = d.data(); rows.push({ subj: x.subj, qid: x.qid, n: x.n, c: x.c }); });
+      Object.keys(j.data || {}).forEach(function (subj) {
+        var m = j.data[subj] || {};
+        Object.keys(m).forEach(function (qid) {
+          var v = m[qid];
+          if (Array.isArray(v) && v[0] >= min) rows.push({ subj: subj, qid: +qid, n: v[0], c: v[1] });
+        });
+      });
       return rows;
     },
     /* 作者かどうか: Firebaseコンソールで admins/<uid> を作った人だけ true */
@@ -75,8 +111,10 @@ export function createFirebaseTransport(cfg) {
       var snap = await getDoc(doc(db, 'admins', uid));
       return snap.exists();
     },
-    /* 作者が固定した難易度 { subj: { qid: level } } */
-    fetchPins: async function () {
+    /* 作者が固定した難易度 { subj: { qid: level } }。ふだんは書き出し済みのファイルから */
+    fetchPins: async function () { var j = await fetchStatic(); return j.pins || {}; },
+    /* 作者本人だけは、書き出しを待たずに Firestore の最新を読む（数件の読み取り） */
+    fetchPinsLive: async function () {
       var snap = await getDocs(collection(db, 'diffPins'));
       var out = {};
       snap.forEach(function (d) { var x = d.data(); out[d.id] = (x && x.p) || {}; });

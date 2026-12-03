@@ -1152,6 +1152,7 @@ html[data-theme="dark"][data-palette="gold"]{--accent:#E8C24E;--accentInk:#241B0
 .hpsw input{width:20px;height:20px;accent-color:var(--accent)}
 .hpbtn{margin-top:6px;font:700 13px var(--sans);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
 .hgrow select{font:700 13px var(--sans);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:6px 8px}
+.koubou-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;font:600 14px var(--sans);color:var(--ink);background:var(--card);text-decoration:none}
 .hubtools{display:flex;gap:10px;margin:14px 0 0}
 .hublegal{text-align:center;margin:14px 0 4px;font:500 12px var(--sans);color:var(--soft)}
 .hublegal a{color:var(--soft)}
@@ -1382,6 +1383,7 @@ footer.tabs button{font-size:11px}
 <body>
 
 <div id="hub" class="hide">
+  <a class="koubou-back" href="https://kiox999.github.io/">← カシオレ工房のトップへ</a>
   <div class="hubk">BOARD PREP</div>
   <h1>専門医試験 演習</h1>
   <div class="hubsub">科目を選んでください。学習の記録と段位は科目ごと、XPは全科目共通です。</div>
@@ -6094,7 +6096,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "a2e476888a02";
+<script>window.BOARD_BUILD = "8a629ffaf905";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

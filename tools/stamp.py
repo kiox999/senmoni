@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SW = re.compile(r"var CACHE = '([^']*)';")
 BUILD = re.compile(r'window\.BOARD_BUILD = "([^"]*)";')
 FILES = re.compile(r"var FILES = \[(.*?)\];", re.S)
+LAZY = re.compile(r"var LAZY = \[(.*?)\];", re.S)
 
 
 def rd(name):
@@ -18,6 +19,9 @@ def rd(name):
 def compute():
     sw, html = rd('sw.js'), rd('index.html')
     names = [x for x in re.findall(r"'([^']+)'", FILES.search(sw).group(1)) if x not in ('./', 'index.html')]
+    lz = LAZY.search(sw)   # 開いたときにキャッシュするファイル（問題データ）も版番号に含める
+    if lz:
+        names += re.findall(r"'([^']+)'", lz.group(1))
     h = hashlib.sha256()
     h.update(SW.sub('', sw).encode())
     h.update(BUILD.sub('', html).encode())

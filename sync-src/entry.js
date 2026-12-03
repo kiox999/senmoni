@@ -64,6 +64,15 @@ import { createPush } from './push.js';
     /* ログアウト後はこの端末に通知が届かないよう、先に宛先を消す */
     signOut: async function () { if (push && push.state().on) { try { await push.disable(); } catch (e) { /* noop */ } } return transport.signOut(); },
     syncNow: function () { return sync.syncAll({}); },
+    /* クラウドのデータとアカウントを消す。端末のデータは残し、次にログインしたら新しく保存し直す */
+    deleteCloud: async function () {
+      if (push && push.state().on) { try { await push.disable(); } catch (e) { /* noop */ } }
+      await transport.deleteCloud();
+      var u = sync.state.user;
+      if (u) store.clearBase(u.uid);
+      store.setOwner(''); store.setRemembered('');
+      try { await transport.signOut(); } catch (e) { /* 削除済みなら既にログアウトしている */ }
+    },
     /* 学習中に他端末の更新を取り込むときは、いまの内容を送ってから再読み込みする（起動時の同期で取り込まれる） */
     reloadApply: async function () { await sync.syncAll({ onlyChanged: true }); location.reload(); },
     exportCode: function () { return sync.exportAll(); },
@@ -82,7 +91,7 @@ import { createPush } from './push.js';
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushStats(); });
   window.addEventListener('pagehide', flushStats);
   window.addEventListener('online', flushStats);
-  setTimeout(function () { qs.refresh(false); qs.refreshPins(); }, 4000);
+  setTimeout(function () { qs.refresh(false); if (!admin) qs.refreshPins(); }, 4000);
   var admin = false;
 
   /* ---- リマインド通知 ---- */
@@ -95,7 +104,7 @@ import { createPush } from './push.js';
     admin = false;
     if (user && push) pushReady.then(function () { return push.refresh(); }).catch(function () {});
     try { window.dispatchEvent(new Event('boardsync-auth')); } catch (e) { /* noop */ }
-    if (user && transport.checkAdmin) transport.checkAdmin(user.uid).then(function (v) { admin = !!v; }, function () {});
+    if (user && transport.checkAdmin) transport.checkAdmin(user.uid).then(function (v) { admin = !!v; if (admin) qs.refreshPins(true); }, function () {});
   }, takeInteractive);
 
   /* 以前ログインしていない端末では待たない */

@@ -1,6 +1,6 @@
 /* 問題ごとの正答率の集計（任意参加・匿名集計）。
    - 送信: ログイン中のユーザーが「その問題に初めて答えたとき」の正誤だけを数える（1人1問1回。firestore.rules で強制）
-   - 受信: 回答数が MIN_N 以上の問題の集計値を数日に1回取得し、端末に保存する（ログイン不要）
+   - 受信: 回答数が MIN_N 以上の問題の集計値を1日に1回、data/stats.json（Actions が毎日書き出す）から取得し、端末に保存する（ログイン不要）
    アプリ本体は window.BoardSync.qstats(subj) で { qid: [回答数, 正答数] } を受け取り、難易度の補正に使う */
 
 export var MIN_N = 30;                 /* この回答数に達した問題だけを補正に使う */
@@ -8,7 +8,7 @@ var QUEUE_KEY = 'bstat-queue';         /* board- で始めない（学習デー�
 var CACHE_KEY = 'bstat-cache';
 var PINS_KEY = 'bstat-pins';           /* 作者が手動で固定した難易度 */
 var LEVELS = ['easy', 'medium', 'hard'];
-var REFRESH_MS = 3 * 24 * 3600 * 1000;
+var REFRESH_MS = 20 * 3600 * 1000;      /* 静的ファイルなので取得は無料。1日1回の書き出しに合わせる */
 var MAX_QUEUE = 500;
 var SUBJECTS = ['naika', 'shouni', 'kyukyu'];
 
@@ -73,9 +73,11 @@ export function createQStats(opts) {
   }
 
   /* 作者の固定は件数が少ないので起動ごとに取り直す */
-  async function refreshPins() {
-    if (!transport.fetchPins) return;
-    try { setJSON(ls, PINS_KEY, await transport.fetchPins()); } catch (e) { /* 前回の値を使う */ }
+  /* live=true は作者用（Firestore の最新を読む） */
+  async function refreshPins(live) {
+    var f = live && transport.fetchPinsLive ? transport.fetchPinsLive : transport.fetchPins;
+    if (!f) return;
+    try { setJSON(ls, PINS_KEY, await f()); } catch (e) { /* 前回の値を使う */ }
   }
   function pins(subj) { var all = getJSON(ls, PINS_KEY, {}); return (all && all[subj]) || {}; }
   /* 作者用: 固定する（level=null で解除）。端末の表示はすぐ変え、クラウドへ書く */

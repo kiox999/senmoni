@@ -1,0 +1,37 @@
+name: 正答率の書き出し
+# 1日1回、Firestore の正答率の集計と作者の難易度固定を data/stats.json に書き出してコミットする。
+# アプリはこのファイルを読むので、利用者ごとの Firestore 読み取りが発生しない（無料枠の節約）。
+# Secrets の FIREBASE_SERVICE_ACCOUNT（リマインド通知と共用）が無いあいだは何もしない
+on:
+  schedule:
+    - cron: '41 18 * * *'   # 日本時間 3:41
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: export-stats
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 書き出し
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "未設定のため何もしません"; exit 0; fi
+          npm install --no-save --no-audit --no-fund firebase-admin@13
+          node tools/export_stats.mjs
+      - name: コミット
+        run: |
+          if git diff --quiet -- data/stats.json; then echo "変化なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stats.json
+          git commit -m "正答率の書き出し $(date -u +%Y-%m-%d)"
+          git push

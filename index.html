@@ -5,6 +5,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="内科・小児科・救急科の専門医試験を1つのアプリで演習。1万問以上の問題と一問一答、疾患・薬剤の事典、段位認定、復習予定つき。スマホでもPCでも、ホーム画面に追加してオフラインでも使えます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="専門医試験 演習">
+<meta property="og:title" content="専門医試験 演習 ─ 内科・小児科・救急科">
+<meta property="og:description" content="内科・小児科・救急科の専門医試験を1つのアプリで演習。問題・一問一答・事典・段位認定つき。">
+<meta property="og:url" content="https://kiox999.github.io/senmoni/">
+<meta property="og:image" content="https://kiox999.github.io/senmoni/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
 <script>
 /* ホーム（科目選択）画面でも、全科目共通の外観設定（ライト／ダーク・配色・文字）を表示前に反映する */
 (function(){
@@ -1141,6 +1153,9 @@ html[data-theme="dark"][data-palette="gold"]{--accent:#E8C24E;--accentInk:#241B0
 .hpbtn{margin-top:6px;font:700 13px var(--sans);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
 .hgrow select{font:700 13px var(--sans);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:6px 8px}
 .hubtools{display:flex;gap:10px;margin:14px 0 0}
+.hublegal{text-align:center;margin:14px 0 4px;font:500 12px var(--sans);color:var(--soft)}
+.hublegal a{color:var(--soft)}
+.hublegal span{margin:0 6px}
 .hubtool{flex:1;font:600 13px var(--sans);padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .hubtool:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #hub .hubnote{font:400 11.5px/1.6 var(--sans);color:var(--soft);margin-top:18px}
@@ -1384,6 +1399,7 @@ footer.tabs button{font-size:11px}
   <div id="syncMount"></div>
   <div class="hubnote">科目は、画面右上の「科目切替」からいつでも変えられます。</div>
   <button class="hubcontact" type="button" id="hubContact">✉ お問い合わせ・不具合の報告</button>
+  <div class="hublegal"><a href="terms.html">利用規約</a><span>・</span><a href="privacy.html">プライバシーポリシー</a></div>
 </div>
 <div id="xenc" class="hide"></div>
 <div id="loading" class="hide">読み込み中…</div>
@@ -1428,6 +1444,7 @@ footer.tabs button{font-size:11px}
     var where = d.qid ? ((SUBJ_NAME[d.subj]||d.subj)+' #'+d.qid) : (SUBJ_NAME[d.subj] || 'ホーム');
     var body = {
       access_key: key,
+      botcheck: '',
       subject: '[専門医演習] '+(KIND_NAME[d.kind]||d.kind)+'：'+where,
       from_name: '専門医試験 演習アプリ',
       '種類': KIND_NAME[d.kind] || d.kind,
@@ -1458,6 +1475,8 @@ footer.tabs button{font-size:11px}
         + '<textarea id="ctMsg" class="memoarea" maxlength="4000" placeholder="'+(qid ? '例：正解は「〇〇」ではないか（根拠となるガイドラインなど）、解説の〇〇が古い、など' : '気づいた点、不具合が起きたときの操作、ほしい機能など')+'"></textarea>'
         + '<label class="ctlab" for="ctContact">返信先のメールアドレス（任意）</label>'
         + '<input id="ctContact" class="ctin" type="text" maxlength="200" autocomplete="email" placeholder="返信が不要なら空欄のままで">'
+        /* 自動投稿よけ（人には見えない欄。入力があれば送らない） */
+        + '<input id="ctWeb" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
         + '<div class="ctmeta">'+(qid ? '問題番号と科目は自動で添付されます。' : '')+'すべてに返信できるとは限りません。医療相談にはお答えできません。</div>'
         + '<div class="memobtns"><button class="cta" data-ct="send">送信する</button></div>'
         + '</div>';
@@ -1474,6 +1493,8 @@ footer.tabs button{font-size:11px}
       var msg = (document.getElementById('ctMsg').value || '').trim();
       var contact = (document.getElementById('ctContact').value || '').trim().slice(0,200);
       if(!msg){ alert('内容を入力してください。'); return; }
+      var trap = document.getElementById('ctWeb');
+      if(trap && trap.value){ o.remove(); return; }
       var last = 0; try{ last = parseInt(localStorage.getItem(LAST_KEY)||'0',10); }catch(err){}
       if(Date.now() - last < 30000){ alert('少し時間をおいてから、もう一度送信してください。'); return; }
       a.disabled = true; a.textContent = '送信中…';
@@ -5881,8 +5902,9 @@ function renderSettings(){
      + '<p><b>学習目的の教材です。</b>本アプリは'+SUBJ.exam+'の受験準備を目的とした自己学習用の演習ツールであり、医療機器ではありません。実際の診断・治療・投薬の判断に用いないでください。</p>'
      + '<p><b>個々の患者への適用はできません。</b>収載する問題・解説は試験対策として一般化された内容です。実臨床では、最新のガイドライン、添付文書、および患者ごとの状態にもとづき、資格を有する医療者がご自身の責任で判断してください。</p>'
      + '<p><b>内容の正確性について。</b>作成にあたっては正確を期していますが、内容の完全性・最新性を保証するものではありません。ガイドラインや診療報酬・法制度は改訂されることがあります。誤りに気づいたときは、解説の下にある「誤りを報告する」からお知らせください。</p>'
-     + '<p><b>データの取り扱い。</b>学習履歴・成績・メモは、お使いの端末に保存されます。クラウド同期を使う場合は、学習データがログインしたGoogleアカウントにひもづけてクラウド（Google Firebase）にも保存され、各問題に初めて答えたときの正誤が、問題ごとの正答率の集計に匿名で使われます（メモの写真は同期されません）。お問い合わせフォームに入力した内容は作成者に送信されます。アプリの削除や「学習データを消去」を行うと、端末内のデータは失われます。</p>'
+     + '<p><b>データの取り扱い。</b>学習履歴・成績・メモは、お使いの端末に保存されます。クラウド同期を使う場合は、学習データがログインしたGoogleアカウントにひもづけてクラウド（Google Firebase）にも保存され、各問題に初めて答えたときの正誤が、誰の回答かわからない形で問題ごとの正答率の集計に使われます（メモの写真は同期されません）。クラウドのデータは「クラウド同期」の画面から削除できます。お問い合わせフォームに入力した内容は作成者に送信されます。アプリの削除や「学習データを消去」を行うと、端末内のデータは失われます。</p>'
      + '<p><b>免責。</b>本アプリの利用または利用できなかったことにより生じたいかなる損害についても、作成者は責任を負いません。ご利用をもって本内容に同意いただいたものとみなします。</p>'
+     + '<p>詳しくは <a href="terms.html">利用規約</a> と <a href="privacy.html">プライバシーポリシー</a> をご覧ください。</p>'
      + '</div></div></details>';
 
   h += '<div style="margin-top:16px"><button type="button" class="ghost" data-hlclrall="1"></button></div>';
@@ -6072,7 +6094,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "3ff31daed6d2";
+<script>window.BOARD_BUILD = "a2e476888a02";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

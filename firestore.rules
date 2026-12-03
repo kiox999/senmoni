@@ -12,11 +12,12 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
-    // 問題ごとの正答率（匿名集計）。読み取りは誰でも可。
+    // 問題ごとの正答率（匿名集計）。アプリは GitHub Actions が毎日書き出す data/stats.json を読むので、直接の読み取りは不可
+    // （読み取りは利用者ごとに無料枠を使うため。書き出しは管理者権限で行う）
     // 書き込みはログイン中のユーザーが1問につき1回だけ。目印 qstatBy/<科目>_<問題ID>_<uid> を同じ書き込みで作り、
     // 回答数nは+1、正答数cは+0か+1だけ増やせる
     match /qstats/{id} {
-      allow read: if true;
+      allow read: if false;
       allow create: if validStatKeys(request.resource.data, id)
         && request.resource.data.n == 1
         && request.resource.data.c in [0, 1]
@@ -34,7 +35,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && mid.matches('.*_' + request.auth.uid)
         && request.resource.data.keys().hasOnly(['ok'])
-        && request.resource.data.ok is bool;
+        && request.resource.data.ok == true;   // 目印には正誤を残さない（集計済みかどうかだけ）
     }
     function validStatKeys(d, id) {
       return request.auth != null
@@ -55,9 +56,10 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
-    // 作者が手動で固定した難易度 diffPins/<科目> = { p: { "<問題ID>": "easy"|"medium"|"hard" } }。読み取りは誰でも可
+    // 作者が手動で固定した難易度 diffPins/<科目> = { p: { "<問題ID>": "easy"|"medium"|"hard" } }。
+    // 一般の利用者は data/stats.json から読むので、直接読めるのは作者だけ
     match /diffPins/{subj} {
-      allow read: if true;
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       allow write: if request.auth != null
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && subj in ['naika', 'shouni', 'kyukyu']
@@ -67,7 +69,8 @@ service cloud.firestore {
     // リマインド通知の宛先 pushSubs/<uid>_<端末ID>。本人だけが作成・変更・削除できる。
     // 読み取りと sent（送信済みの日付）の書き込みは、送信用のサーバー（GitHub Actions・管理者権限）だけが行う
     match /pushSubs/{id} {
-      allow read: if false;
+      // 本人の宛先だけ一覧できる（「クラウドのデータを削除」で全端末分を消すため）
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
       allow delete: if request.auth != null && id.matches(request.auth.uid + '_[a-z0-9]+');
       allow create, update: if request.auth != null && id.matches(request.auth.uid + '_[a-z0-9]+')
         && request.resource.data.keys().hasOnly(['uid', 'token', 'hour', 'utcHour', 'tz', 'updatedAt', 'sent'])
@@ -79,13 +82,14 @@ service cloud.firestore {
     }
     // 最後に問題を解いた日 pushAct/<uid> = { last: 'YYYY-MM-DD' }。解いた日は通知を送らないために使う
     match /pushAct/{uid} {
-      allow read, delete: if false;
+      allow read: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last is string && request.resource.data.last.size() == 10;
     }
 
-    // お問い合わせ: ログインなしでも1件ずつ「追加」だけできる。
+    // お問い合わせ: ログイン中の人だけ1件ずつ「追加」できる（未ログインの人の問い合わせはメール[Web3Forms]だけで届く）。
     // 読み取り・変更・削除はアプリからは不可（届いた内容は Firebaseコンソール → Firestore の inquiries で確認する）
     match /inquiries/{id} {
       allow read, update, delete: if false;
@@ -103,7 +107,7 @@ service cloud.firestore {
         && d.page is string && d.page.size() <= 40
         && d.ua is string && d.ua.size() <= 400
         && d.ver is string && d.ver.size() <= 40
-        && ((request.auth == null && d.uid == '') || (request.auth != null && d.uid == request.auth.uid))
+        && request.auth != null && d.uid == request.auth.uid
         && d.createdAt == request.time;
     }
   }

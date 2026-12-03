@@ -1,0 +1,17 @@
+専門医試験 演習
+Copyright (c) 2026 kiox999
+
+このリポジトリの内容（問題・解説・事典などのデータ、およびプログラム）は、
+クリエイティブ・コモンズ 表示 - 非営利 - 継承 4.0 国際 ライセンス（CC BY-NC-SA 4.0）のもとで提供します。
+  https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja
+  法的条文: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.ja
+
+- 表示: 本アプリ名「専門医試験 演習」と URL（https://kiox999.github.io/senmoni/）を表示してください。
+- 非営利: 営利目的では利用できません。営利目的での利用を希望する場合は、アプリ内のお問い合わせからご連絡ください。
+- 継承: 改変したものを公開する場合は、同じライセンスで公開してください。
+
+ただし、sync.bundle.js に含まれる Firebase JavaScript SDK など、外部のプログラムは
+それぞれのライセンス（Firebase は Apache License 2.0）に従います。
+
+This work is licensed under CC BY-NC-SA 4.0. Third-party components (e.g. the Firebase JS SDK bundled
+in sync.bundle.js, Apache-2.0) remain under their own licenses.

@@ -47,4 +47,10 @@ await t('作者の固定: 取得・設定・解除が端末にも反映される
   assert.deepEqual(calls, [['kyukyu', 9, 'hard'], ['kyukyu', 3, null]]);
   await assert.rejects(() => qs.setPin('kyukyu', 1, 'super'));
 });
+await t('作者は Firestore の最新（fetchPinsLive）を読み、一般は書き出し（fetchPins）を読む', async () => {
+  const ls = fakeLS();
+  const qs = createQStats({ ls, transport: { fetchPins: async () => ({ naika: { 1: 'easy' } }), fetchPinsLive: async () => ({ naika: { 1: 'hard' } }) } });
+  await qs.refreshPins(); assert.deepEqual(qs.pins('naika'), { 1: 'easy' });
+  await qs.refreshPins(true); assert.deepEqual(qs.pins('naika'), { 1: 'hard' });
+});
 console.log(pass + ' tests passed');

@@ -984,7 +984,6 @@ html[data-theme="dark"][data-palette="default"][data-subj="shouni"]{--accent:#E8
 .encat.sjb{color:var(--sj);background:var(--sjSoft)}
 .subjcard[class*="sj-"]{border-left:5px solid var(--sj)}
 .subjcard[class*="sj-"] .sk{color:var(--sj)}
-.subjcard[class*="sj-"].new .sk::after{background:var(--sj)}
 .xchips .chip[class*="sj-"]{border-color:var(--sj);color:var(--sj)}
 .xchips .chip[class*="sj-"].on{background:var(--sj);color:#fff;border-color:var(--sj)}
 html[data-theme="dark"] .xchips .chip[class*="sj-"].on{color:#0A0B0D}
@@ -1118,7 +1117,6 @@ html[data-theme="dark"][data-palette="gold"]{--accent:#E8C24E;--accentInk:#241B0
 .subjcard .sp{display:flex;gap:14px;margin-top:10px;font:600 11.5px var(--mono);color:var(--soft)}
 .subjcard .sp b{color:var(--ink);font-weight:800}
 .subjcard .sarrow{position:absolute;right:16px;top:18px;font:700 16px var(--sans);color:var(--soft)}
-.subjcard.new .sk::after{content:"NEW";margin-left:8px;background:var(--accent);color:var(--accentInk);border-radius:6px;padding:1px 6px;font-size:9px;letter-spacing:.08em}
 .hubtotal{display:flex;gap:10px;margin:0 0 12px}
 .hubtotal>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .hubtotal span{display:block;font:600 11px var(--sans);color:var(--soft)}
@@ -6096,7 +6094,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "8a629ffaf905";
+<script>window.BOARD_BUILD = "03ca08e0b096";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>
@@ -6154,7 +6152,7 @@ var SUBJECTS = [
    desc:'周産期・内分泌・感染症・遺伝など18分野。', total:5320,
    catLetter:{"消化管":"A","肝・胆・膵":"B","循環器":"C","内分泌・代謝":"D","腎・体液":"E","アレルギー・免疫":"F","血液・腫瘍":"G","感染症・予防接種":"H","呼吸器":"I","神経":"J","中毒・救急":"K","総論":"L","遺伝・発達":"M","周産期・新生児":"N","皮膚科":"O","精神科":"P","泌尿器":"Q","公衆衛生":"R"}},
   {id:'kyukyu', short:'救急科', name:'救急科専門医試験', kicker:'EMERGENCY MED BOARD PREP', title:'救急科 演習',
-   exam:'救急科専門医試験', multi:'2つ選べ', phStudy:'敗血症、熱中症', phSearch:'心停止', sound:'c', isNew:true,
+   exam:'救急科専門医試験', multi:'2つ選べ', phStudy:'敗血症、熱中症', phSearch:'心停止', sound:'c',
    desc:'蘇生・外傷・中毒・環境障害・災害医療・法規など14分野。', total:3114,
    catLetter:{"心肺蘇生・気道管理": "A", "ショック・循環管理": "B", "呼吸不全・人工呼吸管理": "C", "外傷": "D", "熱傷・電撃傷・化学損傷": "E", "中毒": "F", "環境障害": "G", "神経救急": "H", "感染症・敗血症": "I", "消化器・腎・代謝救急": "J", "小児・産科・高齢者救急": "K", "精神科救急・特殊病態": "L", "災害医療・救急医療体制・法規": "M", "救急検査・画像・手技": "N"}}
 ];

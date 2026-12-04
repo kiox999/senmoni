@@ -118,6 +118,11 @@ def main():
             if per.get(e['n'], 0) < 5:
                 W['事典項目の問題が5問未満'] += 1
                 WL.append((s, '-', '事典「%s」の問題が%d問' % (e['n'], per.get(e['n'], 0))))
+        # 事典項目に mx:1 が付いた項目（まず出会わない疾患など）の問題は、初期設定の難易度を「難」にする
+        mx = {e['n'] for e in d['raw']['encyc'] if e.get('mx')}
+        for q in qs:
+            if deep_name(q) in mx and q.get('difficulty') != 'hard':
+                E.append((s, q.get('id'), '事典「%s」（mx:1）の問題なのに難易度が hard でない' % deep_name(q)))
         names = collections.Counter(e['n'] for e in d['raw']['encyc'])
         for n, c in names.items():
             if c > 1:

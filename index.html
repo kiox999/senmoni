@@ -956,7 +956,6 @@ details.shop summary:active{background:var(--deep)}
 .schev{font-size:11px;color:var(--soft);transition:transform .18s ease}
 details.shop[open] .schev{transform:rotate(180deg)}
 .shopbody{padding:0 15px 14px;border-top:1px solid var(--line)}
-.xchrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.xchrow b{flex:1 0 100%;font-size:14px}.xchrow button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:700;cursor:pointer}.xchrow button:disabled{opacity:.4;cursor:not-allowed}
 .walletbar{display:flex;align-items:center;gap:10px;background:var(--accentSoft);border-radius:10px;padding:10px 13px;margin:12px 0 10px}
 .walletbar .wlab{font:600 11.5px var(--sans);color:var(--accent)}
 .walletbar .wval{margin-left:auto;font:800 16px var(--mono);color:var(--accent)}
@@ -5672,7 +5671,6 @@ function renderStats(){
 
 /* ---------- settings ---------- */
 var fxOpen = false, bgOpen = false, fxPending = '', packPending = '';
-var xchOpen = false;
 var shopOpen = false, skinOpen = false, certOpen = false, heatOpen = false, discOpen = false, soundOpen = false;
 /* 復習間隔の表示単位。保存する値は従来どおり（自信なし＝分、まあまあ・自信あり＝日）で、単位は表示と入力だけに使う */
 var SP_UNITS = { min:{m:1, t:'分'}, hour:{m:60, t:'時間'}, day:{m:1440, t:'日'} };
@@ -5720,28 +5718,6 @@ function renderSettings(){
 
   var curPal = paletteById(owns(S.palette)?S.palette:'default');
   var nOwn = (S.owned||[]).length, nBuy = PALETTES.filter(function(pl){ return !owns(pl.id) && S.xp>=pl.cost; }).length;
-  /* ---------- カシス両替所（カシオレ工房の共通通貨） ---------- */
-  var KB = window.Koubou;
-  if(KB){
-    var cb = KB.balance(), pt = KB.playToday();
-    h += '<details class="shop"'+(xchOpen?' open':'')+' id="xchBox">'
-       + '<summary><span class="sswatch" style="background:#4a1d57"></span>'
-       + '<span class="stitle">カシス両替所</span>'
-       + '<span class="scount">'+cb+' カシス</span>'
-       + '<span class="schev">▾</span></summary>'
-       + '<div class="shopbody">'
-       + '<div class="walletbar"><div class="wlab">使えるXP</div><div class="wval">'+S.xp+' XP</div></div>'
-       + '<div class="walletbar"><div class="wlab">カシス（工房の共通通貨）</div><div class="wval">'+cb+' カシス</div></div>'
-       + '<div class="sub" style="margin:4px 2px 8px">10 XP ＝ 1 カシス。カシスはカシオレ工房のほかのアプリでも使えます。遊んだ時間でも増えます（今日 '+pt.min+'分・+'+pt.got+'／上限'+pt.cap+'）。</div>'
-       + '<div class="xchrow"><b>XP → カシス</b>'
-       + [100,500,1000,5000].map(function(x){ return '<button data-xch="x2c:'+x+'"'+(S.xp<x?' disabled':'')+'>'+x+' XP → '+(x/10)+'</button>'; }).join('')
-       + '</div>'
-       + '<div class="xchrow"><b>カシス → XP</b>'
-       + [10,50,100,500].map(function(x){ return '<button data-xch="c2x:'+x+'"'+(cb<x?' disabled':'')+'>'+x+' → '+(x*10)+' XP</button>'; }).join('')
-       + '</div>'
-       + '<div class="sub" style="margin:8px 2px 0">両替しても累計XPは変わりません。カシスで遊べる<a href="/derby/">昼休みダービー</a>もあります。</div>'
-       + '</div></details>';
-  }
   h += '<details class="shop"'+(shopOpen?' open':'')+' id="shopBox">'
      + '<summary><span class="sswatch" style="background:'+curPal.sw+'"></span>'
      + '<span class="stitle">配色を変える</span>'
@@ -5952,12 +5928,11 @@ function renderSettings(){
 
   /* 折りたたみボックスの開閉を変数に反映しておく。
      これがないと、他の設定を変更して再描画した際に開閉状態が元に戻ってしまう。 */
-  [['xchBox','xch'],['shopBox','shop'],['skinBox','skin'],['soundBox','sound'],['discBox','disc'],['fxBox','fx'],['bgBox','bg']].forEach(function(v){
+  [['shopBox','shop'],['skinBox','skin'],['soundBox','sound'],['discBox','disc'],['fxBox','fx'],['bgBox','bg']].forEach(function(v){
     var el = document.getElementById(v[0]);
     if(!el) return;
     el.addEventListener('toggle', function(){
       if(v[1]==='shop')  shopOpen  = el.open;
-      if(v[1]==='xch')   xchOpen   = el.open;
       if(v[1]==='skin')  skinOpen  = el.open;
       if(v[1]==='sound') soundOpen = el.open;
       if(v[1]==='disc')  discOpen  = el.open;
@@ -6047,22 +6022,6 @@ function renderSettings(){
       }
       return;
     }
-    var xb = e.target.closest('[data-xch]');
-    if(xb){
-      var KB = window.Koubou; if(!KB) return;
-      var xp = xb.dataset.xch.split(':'), xn = parseInt(xp[1],10);
-      if(xp[0]==='x2c'){
-        if(S.xp < xn){ alert('XPが足りません。'); return; }
-        if(!confirm(xn+' XP を '+(xn/10)+' カシスに両替しますか？\n\n使えるXP '+S.xp+' → '+(S.xp-xn)+' XP\n（累計XPは減りません）')) return;
-        S.xp -= xn; save(); KB.add(xn/10, '専門医試験 演習 のXPから両替', 'senmoni');
-      } else {
-        if(KB.balance() < xn){ alert('カシスが足りません。'); return; }
-        if(!confirm(xn+' カシスを '+(xn*10)+' XP に両替しますか？\n\nカシス '+KB.balance()+' → '+(KB.balance()-xn))) return;
-        if(!KB.spend(xn, '専門医試験 演習 のXPに両替', 'senmoni')) return;
-        S.xp += xn*10; save();
-      }
-      playSnd('buy'); xchOpen = true; renderSettings(); return;
-    }
     var pb = e.target.closest('[data-pal]');
     if(pb){
       var pid = pb.dataset.pal, pl = paletteById(pid);
@@ -6137,7 +6096,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "12f3a6abd377";
+<script>window.BOARD_BUILD = "8d7de78bb24c";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

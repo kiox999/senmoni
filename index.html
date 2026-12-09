@@ -1399,7 +1399,7 @@ footer.tabs button{font-size:11px}
     <button class="hubtool" type="button" data-hubact="tut">使い方を見る</button>
   </div>
   <div id="syncMount"></div>
-  <div class="hubnote">科目は、画面右上の「科目切替」からいつでも変えられます。</div>
+  <div class="hubnote">科目は、右上の「科目切替」で変えられます。</div>
   <button class="hubcontact" type="button" id="hubContact">✉ お問い合わせ・不具合の報告</button>
   <div class="hublegal"><a href="terms.html">利用規約</a><span>・</span><a href="privacy.html">プライバシーポリシー</a></div>
 </div>
@@ -3049,7 +3049,7 @@ function renderExamResult(s){
        + '</div>';
   } else {
     h += '<div class="soft" style="margin-top:14px">'+(er.timeUp?'制限時間を過ぎました。':'合格ラインに届きませんでした。')
-       + '間違えた問題は復習に追加しました。XPを貯めると再挑戦できます。</div>';
+       + '間違えた問題は復習に入れました。XPを貯めて再挑戦！</div>';
   }
   h += '<div style="margin-top:16px"><button class="ghost" data-act="toRank">段位の画面に戻る</button></div>';
   h += '<div style="height:20px"></div>';
@@ -4313,65 +4313,65 @@ var tutStep = 0, tutDemo = null, tutDemoId = null;
 /* sel: 実画面で光らせる要素 / tab: 表示するタブ / demo: 体験モード */
 var TUTORIAL = [
   { tab:'home', sel:null, t:'はじめまして',
-    b:'このアプリの使い方を、実際の画面で順に案内します。'
-     +'途中でやめるときは「スキップ」を押してください。案内は設定タブからいつでも見直せます。' },
+    b:'使い方を、実際の画面で案内します。'
+     +'やめるときは「スキップ」。設定タブからいつでも見直せます。' },
   { tab:'home', sel:'main .card', t:'今日の進み具合',
-    b:'今日解いた問題数がリングで表示されます。1日の目標は設定タブで変えられます。' },
+    b:'今日解いた数がリングに出ます。目標は設定タブで変えられます。' },
   { tab:'home', sel:'[data-act="due"]', t:'今日の復習',
-    b:'一度解いた問題は、自信度に応じた間隔をあけて、もう一度出題されます。'
+    b:'解いた問題は、自信度に応じた間隔でもう一度出ます。'
      +'間違えた問題ほど早く出てきます。' },
   { tab:'home', sel:'[data-act="qa"]', t:'一問一答',
-    b:'○×と2択の短い問題です。すきま時間に手早く確認できます。'
-     +'解答したあと、その場で関連知識も読めます。' },
+    b:'○×と2択の短い問題。すきま時間にどうぞ。'
+     +'解答後に関連知識も読めます。' },
   { tab:'home', sel:'#homeSetup', t:'出題設定',
-    b:'演習量・出題順・問題タイプ・分野をここで選びます。'
-     +'演習量は問題数でも時間でも指定できます。'
+    b:'演習量・出題順・問題タイプ・分野を選びます。'
+     +'演習量は問題数でも時間でも決められます。'
      +'「難易度を上げる」では XX mode・Chicken mode・Curtain mode を選べます。' },
   { demo:1, t:'実際に1問解いてみましょう',
     b:'まず、正しいと思う選択肢を選んでください。' },
   { tab:'quiz-explain', sel:'.star', t:'マイリストに保存する',
-    b:'画面右上の☆を押すとタグの一覧が開き、選んだタグでマイリストに保存できます。'
-     +'1問に複数のタグを付けられます（たとえば「苦手」と「直前に見る」の両方）。'
-     +'☆を押しただけでは保存されません。押し間違えたときは、そのまま閉じてください。' },
+    b:'右上の☆を押し、タグを選ぶとマイリストに保存されます。'
+     +'タグは1問にいくつでも付けられます。'
+     +'☆を押しただけでは保存されません。' },
   { tab:'quiz-explain', t:'解説を読む',
     b:'解答すると正誤と解説が出ます。選んだ選択肢だけでなく、'
      +'ほかの選択肢が「なぜ違うか」もその場で確認できます。' },
   { tab:'quiz-explain', sel:'[data-qmark]', t:'解説の下からも保存',
-    b:'正解しても自信がなかった問題は、ここからもマイリストに保存できます。'
-     +'保存した問題はホームの「マイリスト」でタグごとに解き直せます。一問一答も☆で保存できます。'
-     +'関連知識や事典の項目も、本文の下の「☆ マイリストに保存」から保存でき、マイリストの「事典」でまとめて読めます。' },
+    b:'ここからもマイリストに保存できます。'
+     +'保存した問題は、ホームの「マイリスト」でタグごとに解き直せます。一問一答も保存できます。'
+     +'関連知識や事典の項目も保存でき、マイリストの「事典」でまとめて読めます。' },
   { tab:'quiz-explain', sel:'.fbbtn', t:'メモを残す',
-    b:'覚えにくい点や、自分なりの語呂などを問題ごとに書き留められます。'
-     +'教科書の図などを撮って添付することもできます（1件につき4枚まで）。'
-     +'残したメモは成績タブから一覧で読み返せます。' },
+    b:'覚えにくい点や語呂を、問題ごとにメモできます。'
+     +'写真も4枚まで付けられます。'
+     +'メモは成績タブで読み返せます。' },
   { tab:'study', sel:null, tabfree:1, t:'事典タブ',
     b:'問題の関連知識を疾患ごとにまとめた事典です。'
     +'関連する項目は親の項目の中にまとめてあります。各項目から、その疾患の問題だけを解くこともできます。' },
   { tab:'study', sel:null, t:'マーカーと暗記シート',
-    b:'事典と、解答後の「関連知識」の本文は、文字を選ぶと4色のマーカーを引けます。同じメニューからコピーとWeb検索もできます。'
+    b:'事典と「関連知識」は、文字を選ぶと4色のマーカーを引けます。コピーとWeb検索も同じメニューから。'
      +'引いた所をタップすると、色替えと消去ができます。'
-     +'本文の下の「暗記シートで隠す色」を押すと、その色のマーカーが塗りつぶされ、タップした所だけ答えが見えます。'
-     +'事典の「マーカーあり」を選ぶと、マーカーを引いた項目がまとめて開き、続けて読めます。' },
+     +'「暗記シートで隠す色」を押すと、その色のマーカーが隠れ、タップした所だけ見えます。'
+     +'事典の「マーカーあり」で、マーカーを引いた項目だけを続けて読めます。' },
   { tab:'rank', sel:null, tabfree:1, t:'段位に挑戦',
-    b:'貯めたXPで認定試験を受けられます。5級から十段まであり、'
-     +'段位が上がるほど問題数が増え、合格ラインと複数解答の割合が高くなります。'
-     +'初段からは、複数解答の問題で「いくつ選ぶか」が表示されなくなります。' },
+    b:'貯めたXPで認定試験を受けられます。5級から十段まで。'
+     +'段位が上がるほど、問題数・合格ライン・複数解答の割合が上がります。'
+     +'初段からは「いくつ選ぶか」が出なくなります。' },
   { tab:'home', sel:'#subjBtn', t:'科目を切り替える',
     b:'「科目切替」を押すと、科目を選ぶ最初の画面に戻ります。'
-     +'スマホでは、画面の左端からのスワイプ（戻る操作）でも1つ前の画面に戻れます。' },
+     +'スマホでは、左端からのスワイプでも前の画面に戻れます。' },
   { tab:'hub', sel:'#hubCards', t:'科目を選ぶ画面',
-    b:'アプリを開くと最初に出る画面です。科目のカードを押すと、その科目の演習に入ります。'
+    b:'科目のカードを押すと、その科目の演習に入ります。'
      +'学習の記録と段位は科目ごと、XPは全科目共通です。' },
   { tab:'hub', sel:'#hubXenc', t:'全科目の事典を検索',
     b:'内科・小児科・救急科の疾患と、薬剤・略語・検査値を科目をまたいでまとめて調べられます。' },
   { tab:'hub', sel:'#hubFolds', t:'1日の目標とリマインド通知',
-    b:'見出しを押すと開きます。科目ごとの1日の目標と、1日の切り替え時刻を決められます。'
-     +'リマインド通知は、その日まだ1問も解いていないときに、決めた時刻にお知らせします。' },
+    b:'見出しを押すと開きます。1日の目標と、1日の切り替え時刻を決められます。'
+     +'リマインド通知は、その日1問も解いていないと届きます。' },
   { tab:'hub', sel:'#syncMount', t:'端末をまたいで引き継ぐ',
-    b:'Googleでログインすると、学習の記録を別の端末に引き継げます。'
+    b:'ログインすると、記録を別の端末に引き継げます。'
      +'その下の「お問い合わせ」からは、不具合や問題の誤りを報告できます。' },
   { tab:'home', sel:null, t:'準備ができました',
-    b:'この案内は、設定タブの「使い方を見る」からいつでも見直せます。'
+    b:'この案内は、設定タブの「使い方を見る」で見直せます。'
      +'それでは、始めましょう。' }
 ];
 function tutClose(){
@@ -4575,7 +4575,7 @@ function tutDemoTick(){
   if(tutDemo === 'pick' && s.picked.length){
     tutDemo = 'bet';
     card.querySelector('.tutb').textContent =
-      '次に、自信度を選びます。自信があるほど正解したときのXPが増え、間違えたときに減るXPも大きくなります。';
+      '次に自信度を選びます。自信があるほど、正解でもらえるXPも、不正解で減るXPも大きくなります。';
     tutPlaceDemo();
   } else if(tutDemo === 'bet' && s.revealed){
     tutDemo = 'done';
@@ -4951,7 +4951,7 @@ function renderHome(){
   h += '</div><div class="setlab">出題の優先</div><div class="chiprow" style="margin-bottom:'+(S.prio==='fresh'?'6':'14')+'px">';
   h += '<button class="chip'+(S.prio!=='fresh'?' on':'')+'" data-prio="due">復習待ちから</button><button class="chip'+(S.prio==='fresh'?' on':'')+'" data-prio="fresh">新しい問題から</button>';
   h += '</div>';
-  if(S.prio==='fresh') h += '<div class="sub" style="margin:0 0 14px">まだ解いていない問題を先に出します。復習待ちの問題は「今日の復習」から解けます。</div>';
+  if(S.prio==='fresh') h += '<div class="sub" style="margin:0 0 14px">未解答の問題を先に出します。復習は「今日の復習」から。</div>';
   h += '<div class="setlab">問題の種類</div><div class="chiprow" style="margin-bottom:14px">';
   [['all','すべて'],['general','一般問題'],['clinical','臨床問題']].forEach(function(t){
     h += '<button class="chip'+(S.qtype===t[0]&&!S.curtain?' on':'')+'" data-qtype="'+t[0]+'"'+(S.curtain?' disabled style="opacity:.4"':'')+'>'+t[1]+'</button>';
@@ -5492,7 +5492,7 @@ function renderResult(){
   h += '<div class="statrow" style="margin:16px 0 12px"><div class="statbox"><b>+'+(s.gained||0)+'</b><div class="label">獲得XP</div></div>'
      + '<div class="statbox sk-'+curSkin()+(bt?' bcbox '+bt.cls:'')+'"><b>'+bc+'</b><div class="label">最高コンボ'+(bt?' ×'+bt.mult.toFixed(1):'')+'</div></div>'
      + '<div class="statbox"><b>'+S.xp+'</b><div class="label">使えるXP</div></div></div>';
-  h += '<div class="soft">'+(s.reviewing ? (wrong.length ? '間違えた'+wrong.length+'問は、あとでもう一度出題されます。' : 'すべて正解です。今回の問題は復習待ちから外れました。') : (wrong.length ? wrong.length+'問間違えました。いま復習しておくと定着しやすくなります。' : '全問正解です。'))+'</div>';
+  h += '<div class="soft">'+(s.reviewing ? (wrong.length ? '間違えた'+wrong.length+'問は、あとでもう一度出ます。' : '全問正解！ 復習待ちから外しました。') : (wrong.length ? wrong.length+'問まちがい。いま復習すると定着します。' : '全問正解です。'))+'</div>';
   /* 出題した全問を一覧表示する。正解した問題でも自信がなければ見返せるように、
      結果画面から個別に開けて、★でマークもできる。 */
   if(s.taOver) h += '<div class="tanote">タイムアタック終了。'+(s.taMin||10)+'分で <b>'+s.res.length+'問</b> 解きました。</div>';
@@ -5607,7 +5607,7 @@ function renderStats(){
 
   if(S.feedback && S.feedback.length){
     h += '<details id="fbDetails"><summary>問題のメモ（'+S.feedback.length+'）</summary>';
-    h += '<div class="sub" style="margin:8px 0 8px">行をタップすると、その問題を解き直せます。✎ で編集できます。写真はこの端末にだけ保存されます。</div>';
+    h += '<div class="sub" style="margin:8px 0 8px">タップで解き直し、✎ で編集。写真はこの端末だけに保存されます。</div>';
     h += '<div class="list" style="margin-bottom:10px">';
     S.feedback.slice().reverse().forEach(function(f, ridx){
       var idx = S.feedback.length - 1 - ridx;
@@ -5696,17 +5696,17 @@ function renderSettings(){
   if(window.BoardSync && window.BoardSync.configured){
     var cst = window.BoardSync.summary ? window.BoardSync.summary() : {main:'クラウド同期', sub:''};
     h += '<h2>クラウド同期</h2><div class="card" style="margin-bottom:16px">'
-       + '<div class="sub" style="margin-bottom:10px">Googleアカウントでログインすると、XP・成績・復習予定を別の端末でも使えます。</div>'
+       + '<div class="sub" style="margin-bottom:10px">ログインすると、XP・成績・復習予定を別の端末でも使えます。</div>'
        + '<button class="ghost" data-cloudsync="1" style="width:100%;text-align:left;padding:12px 14px">'
        + '<b>☁ '+esc(cst.main)+'</b><div id="csStat" class="sub" style="margin-top:3px">'+esc(cst.sub)+'</div></button></div>';
   }
 
   h += '<h2>お問い合わせ</h2><div class="card" style="margin-bottom:16px">'
-     + '<div class="sub" style="margin-bottom:10px">問題・解説の誤り、不具合、要望などを送れます。特定の問題についての報告は、その問題の解説の下にある「誤りを報告する」が便利です。</div>'
+     + '<div class="sub" style="margin-bottom:10px">誤り・不具合・要望を送れます。特定の問題については、解説の下の「誤りを報告する」が便利です。</div>'
      + '<button class="ghost" data-contact="1" style="width:100%;text-align:left;padding:12px 14px"><b>✉ お問い合わせフォームを開く</b></button></div>';
 
   h += '<h2>テーマ</h2><div class="card" style="margin-bottom:16px">'
-     + '<div class="sub" style="margin-bottom:10px">画面の明るさを選べます。「自動」は端末の設定に合わせます。</div>'
+     + '<div class="sub" style="margin-bottom:10px">「自動」は端末の設定に合わせます。</div>'
      + '<div style="display:flex;gap:6px">'
      + [['auto','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>','自動'],
         ['light','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>','ライト'],
@@ -5788,7 +5788,7 @@ function renderSettings(){
               + '</button>';
        }).join('')
      + '</div>'
-     + '<div class="sub" style="margin:8px 2px 0">タップで試せます。演習で正解すると、選択肢から演出が出ます（認定試験中は出ません）。</div>'
+     + '<div class="sub" style="margin:8px 2px 0">タップで試せます。演習で正解すると出ます（認定試験中は出ません）。</div>'
      + '</div></details>';
 
   var cb = bgById(curBg());
@@ -5812,7 +5812,7 @@ function renderSettings(){
               + '</button>';
        }).join('')
      + '</div>'
-     + '<div class="sub" style="margin:8px 2px 0">ホーム画面の背景に模様が付きます。ダークモードでは暗い色合いになります。</div>'
+     + '<div class="sub" style="margin:8px 2px 0">ホーム画面の背景に模様が付きます。</div>'
      + '</div></details>';
 
   var volLabel = S.sound ? ({0.4:'小',0.7:'中',1:'大'}[S.soundVol] || '中') : 'オフ';
@@ -5823,7 +5823,7 @@ function renderSettings(){
      + '<span class="schev">▾</span></summary>'
      + '<div class="shopbody">'
      + '<button class="shadowtog'+(S.sound?' on':'')+'" data-sound="1" style="margin-top:12px">'
-     +   '<span class="stg"><b>効果音を鳴らす</b><span>正解・不正解・コンボなどのときに短い音が鳴ります。音を出せない場所ではオフにしてください。</span></span>'
+     +   '<span class="stg"><b>効果音を鳴らす</b><span>正解・不正解・コンボで短い音が鳴ります。</span></span>'
      +   '<span class="sw"><i></i></span>'
      + '</button>'
      + (S.sound ? ('<div class="spacingRow" style="margin-top:12px"><span>音量</span><span></span></div>'
@@ -5847,7 +5847,7 @@ function renderSettings(){
                  + '</button>';
           }).join('')
         + '</div>'
-        + '<div class="sub" style="margin:8px 2px 0">まだ持っていない音色も、タップすると買う前に試し聞きできます。</div>'
+        + '<div class="sub" style="margin:8px 2px 0">持っていない音色も、タップで試聴できます。</div>'
         + '<div class="spacingRow" style="margin-top:12px"><span>音を試す'+((packPending && !ownsPack(packPending)) ? '（'+packById(packPending).name+'を試聴中）' : '')+'</span><span></span></div>'
         + '<div class="chiprow" id="stestRow" style="flex-wrap:wrap">'
         + [['correct','正解'],['wrong','不正解'],['combo','コンボ'],['broke','途切れ'],
@@ -5858,7 +5858,7 @@ function renderSettings(){
      + '</div></details>';
 
   h += '<h2>1日の目標</h2><div class="card" style="margin-bottom:16px">'
-     + '<div class="sub" style="margin-bottom:10px">1日に解く問題数の目標です。ホームのリングに反映されます。ほかの科目に集中したいときは「なし」にできます。</div>'
+     + '<div class="sub" style="margin-bottom:10px">1日に解く問題数。ホームのリングに出ます。</div>'
      + '<div class="chiprow" style="flex-wrap:wrap">'
      + [0,5,10,15,20,30,40,50,75,100,150,200].map(function(n){ return '<button class="chip'+(S.dailyGoal===n?' on':'')+'" data-goal="'+n+'">'+(n?n+'問':'なし')+'</button>'; }).join('')
      + '</div>'
@@ -5868,7 +5868,7 @@ function renderSettings(){
      + '</div></div>';
 
   h += '<h2>復習間隔の設定</h2><div class="card" style="margin-bottom:16px">'
-     + '<div class="sub" style="margin-bottom:10px">解答するときに選ぶ自信度ごとに、次にその問題が出るまでの間隔を決めます。試験が近いときは短め、普段は長めがおすすめです。</div>'
+     + '<div class="sub" style="margin-bottom:10px">自信度ごとに、次に出るまでの間隔を決めます。試験が近いときは短めがおすすめ。</div>'
      + spRow('low','自信なし') + spRow('mid','まあまあ（初回）') + spRow('high','自信あり（初回）')
      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="ghost" data-preset="exam" style="flex:1">試験直前モード</button><button class="ghost" data-preset="normal" style="flex:1">普段モード</button></div>'
      + '</div>';
@@ -6096,7 +6096,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "0995813fadff";
+<script>window.BOARD_BUILD = "f3835acb590a";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>
@@ -6192,7 +6192,7 @@ function renderHubPush(){
   if(!st.configured || st.supported === null){ el.innerHTML = ''; return; }
   if(hubDoneToday) P.markActive(hubDoneToday);
   var h = foldHead('push', 'リマインド通知', (st.supported && st.signedIn && st.on) ? '<b>'+st.hour+':00</b> に通知' : 'オフ')
-        + '<div class="hgsub">その日まだ1問も解いていないときに、決めた時刻に通知でお知らせします。</div>';
+        + '<div class="hgsub">その日1問も解いていないと、決めた時刻に通知します。</div>';
   if(!st.supported){
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     h += '<div class="hpnote">' + (ios
@@ -6205,7 +6205,7 @@ function renderHubPush(){
        + '<select data-hp="hour" aria-label="通知する時刻"'+(hubPushBusy?' disabled':'')+'>';
     for(var i=0;i<24;i++) h += '<option value="'+i+'"'+(i===st.hour?' selected':'')+'>'+i+':00</option>';
     h += '</select></div>';
-    if(st.on) h += '<div class="hpnote">通知は端末ごとの設定です。時刻は数分〜数十分ほど遅れることがあります。どの科目でも1問解けば、その日は届きません。</div>';
+    if(st.on) h += '<div class="hpnote">端末ごとの設定です。数分〜数十分遅れることがあります。1問解いた日は届きません。</div>';
     else if(st.perm === 'denied') h += '<div class="hpnote warn">通知がブロックされています。ブラウザ（または端末）の設定で、このアプリの通知を許可してください。</div>';
   }
   if(hubPushMsg) h += '<div class="hpnote warn">'+esc(hubPushMsg)+'</div>';
@@ -6270,7 +6270,7 @@ function renderHub(){
       + [0,1,2,3,4,5,6].map(function(n){ return '<option value="'+n+'"'+(n===hds?' selected':'')+'>'+(n===0?'0時':'午前'+n+'時')+'</option>'; }).join('')
       + '</select></div><div class="hpnote">この時刻より前の深夜に解いた分は、前の日の分として数えます（目標・連続日数・リマインド通知）。</div>';
   document.getElementById('hubGoals').innerHTML = foldHead('goals', '1日の目標', gst.join('　'))
-    + '<div class="hgsub">科目ごとに、1日に解く問題数の目標を決められます（「なし」も選べます）。今日の分は見出しに「解いた数/目標」で出ます。</div>' + gh + '</div></details>';
+    + '<div class="hgsub">科目ごとに、1日に解く問題数の目標。今日の分は見出しに「解いた数/目標」で出ます。</div>' + gh + '</div></details>';
   hubDoneToday = SUBJECTS.some(function(s){ var d=null; try{ d = JSON.parse(localStorage.getItem('board-'+s.id+'-v1')); }catch(e){} return !!(d && d.hist && d.hist[tk] && d.hist[tk].a); }) ? tk : '';
   renderHubPush();
   document.getElementById('hub').classList.remove('hide');

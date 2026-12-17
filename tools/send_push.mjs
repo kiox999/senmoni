@@ -38,7 +38,7 @@ for (const d of snap.docs) {
   try {
     await fcm.send({
       token: sub.token,
-      data: { title: '専門医試験 演習', body: '今日はまだ問題を解いていません。1問だけでも解いてみませんか。', url: URL_ },
+      data: { title: '専門医への演習', body: '今日はまだ問題を解いていません。1問だけでも解いてみませんか。', url: URL_ },
       webpush: { headers: { TTL: '7200', Urgency: 'high' } }
     });
     await d.ref.update({ sent: day });

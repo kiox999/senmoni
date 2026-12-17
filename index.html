@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="専門医レベルのオリジナル問題で、内科・小児科・救急科を演習。1万問以上の問題と一問一答、疾患・薬剤の事典、段位認定、復習予定つき。スマホでもPCでも、ホーム画面に追加してオフラインでも使えます。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="専門医試験 演習">
-<meta property="og:title" content="専門医試験 演習 ─ 内科・小児科・救急科">
+<meta property="og:site_name" content="専門医への演習">
+<meta property="og:title" content="専門医への演習 ─ 内科・小児科・救急科">
 <meta property="og:description" content="専門医レベルのオリジナル問題で、内科・小児科・救急科を演習。一問一答・事典・段位認定つき。学会の試験問題や過去問ではありません。">
 <meta property="og:url" content="https://kiox999.github.io/senmoni/">
 <meta property="og:image" content="https://kiox999.github.io/senmoni/icons/og.png">
@@ -64,7 +64,7 @@
 <meta name="apple-mobile-web-app-title" content="専門医演習">
 <meta name="mobile-web-app-capable" content="yes">
 
-<title>専門医試験 演習</title>
+<title>専門医への演習</title>
 <script src="/common/koubou.js"></script>
 <script>try{window.Koubou&&Koubou.track("senmoni")}catch(e){}</script>
 <style>
@@ -1385,7 +1385,7 @@ footer.tabs button{font-size:11px}
 <div id="hub" class="hide">
   <a class="koubou-back" href="https://kiox999.github.io/">← カシオレ工房のトップへ</a>
   <div class="hubk">ORIGINAL QUESTIONS</div>
-  <h1>専門医試験 演習</h1>
+  <h1>専門医への演習</h1>
   <div class="hubsub">専門医レベルのオリジナル問題です。学会の試験問題や過去問ではありません。<br>科目を選んでください。学習の記録と段位は科目ごと、XPは全科目共通です。</div>
   <div id="hubTotal"></div>
   <div id="hubCards"></div>
@@ -1448,7 +1448,7 @@ footer.tabs button{font-size:11px}
       access_key: key,
       botcheck: '',
       subject: '[専門医演習] '+(KIND_NAME[d.kind]||d.kind)+'：'+where,
-      from_name: '専門医試験 演習アプリ',
+      from_name: '専門医への演習アプリ',
       '種類': KIND_NAME[d.kind] || d.kind,
       '対象': where,
       '内容': d.message,
@@ -3276,7 +3276,7 @@ function certHtml(rec){
   return '<div class="cert">'
     + '<div class="certframe">'
     +   '<div class="certhead">CERTIFICATE OF ACHIEVEMENT</div>'
-    +   '<div class="certsub">専門医試験 演習　'+SUBJ.short+' 段位認定</div>'
+    +   '<div class="certsub">専門医への演習　'+SUBJ.short+' 段位認定</div>'
     +   '<div class="certseal">認</div>'
     +   '<div class="certrank">'+esc(r.name)+'</div>'
     +   '<div class="certline"></div>'
@@ -3320,7 +3320,7 @@ function certCanvas(rec){
   rr(8, 8, W-16, H-16, 9); c.lineWidth = 1; c.strokeStyle = 'rgba(201,162,39,.55)'; c.stroke();
   /* 見出し */
   text('CERTIFICATE OF ACHIEVEMENT', W/2, 38, '800 9.5px '+MONO, '#A2801E', 'center', '2.4px');
-  text('専門医試験 演習　'+SUBJ.short+' 段位認定', W/2, 56, '600 10.5px '+SANS, '#8A6F22', 'center', '0.4px');
+  text('専門医への演習　'+SUBJ.short+' 段位認定', W/2, 56, '600 10.5px '+SANS, '#8A6F22', 'center', '0.4px');
   /* 段位 */
   text(r.name, W/2, 112, '900 46px '+SANS, '#7A5E12', 'center', '2.8px');
   c.fillStyle = '#C9A227'; rr(W/2-36, 126, 72, 2, 1); c.fill();
@@ -6096,7 +6096,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "3fe070ce4200";
+<script>window.BOARD_BUILD = "d7394bc47039";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

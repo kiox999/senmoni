@@ -5,11 +5,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="description" content="内科・小児科・救急科の専門医試験を1つのアプリで演習。1万問以上の問題と一問一答、疾患・薬剤の事典、段位認定、復習予定つき。スマホでもPCでも、ホーム画面に追加してオフラインでも使えます。">
+<meta name="description" content="専門医レベルのオリジナル問題で、内科・小児科・救急科を演習。1万問以上の問題と一問一答、疾患・薬剤の事典、段位認定、復習予定つき。スマホでもPCでも、ホーム画面に追加してオフラインでも使えます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="専門医試験 演習">
 <meta property="og:title" content="専門医試験 演習 ─ 内科・小児科・救急科">
-<meta property="og:description" content="内科・小児科・救急科の専門医試験を1つのアプリで演習。問題・一問一答・事典・段位認定つき。">
+<meta property="og:description" content="専門医レベルのオリジナル問題で、内科・小児科・救急科を演習。一問一答・事典・段位認定つき。学会の試験問題や過去問ではありません。">
 <meta property="og:url" content="https://kiox999.github.io/senmoni/">
 <meta property="og:image" content="https://kiox999.github.io/senmoni/icons/og.png">
 <meta property="og:image:width" content="1200">
@@ -1384,9 +1384,9 @@ footer.tabs button{font-size:11px}
 
 <div id="hub" class="hide">
   <a class="koubou-back" href="https://kiox999.github.io/">← カシオレ工房のトップへ</a>
-  <div class="hubk">BOARD PREP</div>
+  <div class="hubk">ORIGINAL QUESTIONS</div>
   <h1>専門医試験 演習</h1>
-  <div class="hubsub">科目を選んでください。学習の記録と段位は科目ごと、XPは全科目共通です。</div>
+  <div class="hubsub">専門医レベルのオリジナル問題です。学会の試験問題や過去問ではありません。<br>科目を選んでください。学習の記録と段位は科目ごと、XPは全科目共通です。</div>
   <div id="hubTotal"></div>
   <div id="hubCards"></div>
   <button class="hubxenc" type="button" id="hubXenc"><span class="xi">📖</span><span>全科目の事典を検索<small>内科・小児科・救急科の疾患と、薬剤・略語・検査値をまとめて調べられます</small></span></button>
@@ -3276,7 +3276,7 @@ function certHtml(rec){
   return '<div class="cert">'
     + '<div class="certframe">'
     +   '<div class="certhead">CERTIFICATE OF ACHIEVEMENT</div>'
-    +   '<div class="certsub">'+SUBJ.short+'　段位認定</div>'
+    +   '<div class="certsub">専門医試験 演習　'+SUBJ.short+' 段位認定</div>'
     +   '<div class="certseal">認</div>'
     +   '<div class="certrank">'+esc(r.name)+'</div>'
     +   '<div class="certline"></div>'
@@ -3320,7 +3320,7 @@ function certCanvas(rec){
   rr(8, 8, W-16, H-16, 9); c.lineWidth = 1; c.strokeStyle = 'rgba(201,162,39,.55)'; c.stroke();
   /* 見出し */
   text('CERTIFICATE OF ACHIEVEMENT', W/2, 38, '800 9.5px '+MONO, '#A2801E', 'center', '2.4px');
-  text(SUBJ.short+'　段位認定', W/2, 56, '600 10.5px '+SANS, '#8A6F22', 'center', '0.4px');
+  text('専門医試験 演習　'+SUBJ.short+' 段位認定', W/2, 56, '600 10.5px '+SANS, '#8A6F22', 'center', '0.4px');
   /* 段位 */
   text(r.name, W/2, 112, '900 46px '+SANS, '#7A5E12', 'center', '2.8px');
   c.fillStyle = '#C9A227'; rr(W/2-36, 126, 72, 2, 1); c.fill();
@@ -3619,7 +3619,7 @@ function findDisease(nm){
 function isKinki(q,L){ return !!(q.kinki && q.kinki.indexOf(L)>=0); }
 function kinkiWarn(q,picked){
   var hit=(q.kinki||[]).filter(function(L){ return picked.indexOf(L)>=0; });
-  return hit.length ? '<div class="kinkiwarn">⚠ 禁忌肢を選びました。実際の診療では患者に重大な害を及ぼしうる選択です（本番の試験では禁忌肢の選択が合否に響くことがあります）。</div>' : '';
+  return hit.length ? '<div class="kinkiwarn">⚠ 禁忌肢を選びました。実際の診療では患者に重大な害を及ぼしうる選択です。</div>' : '';
 }
 function encycSecs(body){
   /* [TABLE]〜[/TABLE] の内部は見出しとして分割しない（表内の「検査|…」等を誤検出しないため） */
@@ -5901,7 +5901,7 @@ function renderSettings(){
   h += '<details class="shop discbox"'+(discOpen?' open':'')+' id="discBox">'
      + '<summary><span class="stitle">このアプリについて</span><span class="scount">免責事項</span><span class="schev">▾</span></summary>'
      + '<div class="shopbody"><div class="disc">'
-     + '<p><b>学習目的の教材です。</b>本アプリは'+SUBJ.exam+'の受験準備を目的とした自己学習用の演習ツールであり、医療機器ではありません。実際の診断・治療・投薬の判断に用いないでください。</p>'
+     + '<p><b>学習目的の教材です。</b>本アプリは作成者が独自に作った問題による自己学習用の教材です。学会や専門医機構の試験問題・過去問ではなく、範囲や形式が実際の試験と同じとは限りません。医療機器ではありません。実際の診断・治療・投薬の判断に用いないでください。</p>'
      + '<p><b>個々の患者への適用はできません。</b>収載する問題・解説は試験対策として一般化された内容です。実臨床では、最新のガイドライン、添付文書、および患者ごとの状態にもとづき、資格を有する医療者がご自身の責任で判断してください。</p>'
      + '<p><b>内容の正確性について。</b>作成にあたっては正確を期していますが、内容の完全性・最新性を保証するものではありません。ガイドラインや診療報酬・法制度は改訂されることがあります。誤りに気づいたときは、解説の下にある「誤りを報告する」からお知らせください。</p>'
      + '<p><b>データの取り扱い。</b>学習履歴・成績・メモは、お使いの端末に保存されます。クラウド同期を使う場合は、学習データがログインしたGoogleアカウントにひもづけてクラウド（Google Firebase）にも保存され、各問題に初めて答えたときの正誤が、誰の回答かわからない形で問題ごとの正答率の集計に使われます（メモの写真は同期されません）。クラウドのデータは「クラウド同期」の画面から削除できます。お問い合わせフォームに入力した内容は作成者に送信されます。アプリの削除や「学習データを消去」を行うと、端末内のデータは失われます。</p>'
@@ -6096,7 +6096,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "5d0592709686";
+<script>window.BOARD_BUILD = "3fe070ce4200";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>
@@ -6145,16 +6145,16 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 <script>
 (function(){
 var SUBJECTS = [
-  {id:'naika',  short:'内科',   name:'内科専門医試験',   kicker:'INTERNAL MED BOARD PREP', title:'内科 演習',
-   exam:'内科専門医試験', multi:'2つ選べ', phStudy:'心不全、ネフローゼ', phSearch:'心不全', sound:'a',
+  {id:'naika',  short:'内科',   name:'内科',   kicker:'INTERNAL MEDICINE', title:'内科 演習',
+   multi:'2つ選べ', phStudy:'心不全、ネフローゼ', phSearch:'心不全', sound:'a',
    desc:'消化管・循環器・神経・感染症など13分野。', total:4283,
    catLetter:{"消化管":"A","肝・胆・膵":"B","循環器":"C","代謝・内分泌":"D","腎・泌尿器":"E","免疫・膠原病":"F","血液":"G","感染症":"H","呼吸器":"I","神経":"J","中毒":"K","救急":"L","総論":"M"}},
-  {id:'shouni', short:'小児科', name:'小児科専門医試験', kicker:'PED BOARD PREP', title:'小児科 演習',
-   exam:'小児科専門医試験', multi:'2つ選べ・3つ選べ', phStudy:'川崎病、紫斑', phSearch:'川崎病', sound:'b',
+  {id:'shouni', short:'小児科', name:'小児科', kicker:'PEDIATRICS', title:'小児科 演習',
+   multi:'2つ選べ・3つ選べ', phStudy:'川崎病、紫斑', phSearch:'川崎病', sound:'b',
    desc:'周産期・内分泌・感染症・遺伝など18分野。', total:5325,
    catLetter:{"消化管":"A","肝・胆・膵":"B","循環器":"C","内分泌・代謝":"D","腎・体液":"E","アレルギー・免疫":"F","血液・腫瘍":"G","感染症・予防接種":"H","呼吸器":"I","神経":"J","中毒・救急":"K","総論":"L","遺伝・発達":"M","周産期・新生児":"N","皮膚科":"O","精神科":"P","泌尿器":"Q","公衆衛生":"R"}},
-  {id:'kyukyu', short:'救急科', name:'救急科専門医試験', kicker:'EMERGENCY MED BOARD PREP', title:'救急科 演習',
-   exam:'救急科専門医試験', multi:'2つ選べ', phStudy:'敗血症、熱中症', phSearch:'心停止', sound:'c',
+  {id:'kyukyu', short:'救急科', name:'救急科', kicker:'EMERGENCY MEDICINE', title:'救急科 演習',
+   multi:'2つ選べ', phStudy:'敗血症、熱中症', phSearch:'心停止', sound:'c',
    desc:'蘇生・外傷・中毒・環境障害・災害医療・法規など14分野。', total:3114,
    catLetter:{"心肺蘇生・気道管理": "A", "ショック・循環管理": "B", "呼吸不全・人工呼吸管理": "C", "外傷": "D", "熱傷・電撃傷・化学損傷": "E", "中毒": "F", "環境障害": "G", "神経救急": "H", "感染症・敗血症": "I", "消化器・腎・代謝救急": "J", "小児・産科・高齢者救急": "K", "精神科救急・特殊病態": "L", "災害医療・救急医療体制・法規": "M", "救急検査・画像・手技": "N"}}
 ];

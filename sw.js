@@ -1,5 +1,5 @@
 /* オフライン用キャッシュ。ビルドごとに CACHE 名が変わり、古いキャッシュは削除される */
-var CACHE = 'board-f3835acb590a';
+var CACHE = 'board-d7394bc47039';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png',
              'icons/icon-maskable-512-v2.png', 'icons/apple-touch-icon-v2.png', 'icons/badge-96.png',
              'firebase-config.js', 'sync.bundle.js', 'privacy.html', 'terms.html'];
@@ -53,7 +53,7 @@ self.addEventListener('push', function(e){
   var p = {};
   try{ p = e.data ? e.data.json() : {}; }catch(er){}
   var d = p.data || p.notification || {};
-  e.waitUntil(self.registration.showNotification(d.title || '専門医試験 演習', {
+  e.waitUntil(self.registration.showNotification(d.title || '専門医への演習', {
     body: d.body || '今日はまだ問題を解いていません。',
     icon: 'icons/icon-192-v2.png', badge: 'icons/badge-96.png', tag: 'board-remind', renotify: true, data: { url: d.url || './' }
   }));

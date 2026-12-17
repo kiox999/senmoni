@@ -1,5 +1,5 @@
 /* オフライン用キャッシュ。ビルドごとに CACHE 名が変わり、古いキャッシュは削除される */
-var CACHE = 'board-c9b05365c69f';
+var CACHE = 'board-ba847d5ef17e';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png',
              'icons/icon-maskable-512-v2.png', 'icons/apple-touch-icon-v2.png', 'icons/badge-96.png',
              'firebase-config.js', 'sync.bundle.js', 'privacy.html', 'terms.html'];

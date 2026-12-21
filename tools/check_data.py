@@ -110,6 +110,8 @@ def main():
         for q in qs:
             err, warn = check_question(q, emap)
             E += [(s, q.get('id'), x) for x in err]
+            if warn:
+                print('REVIEW', json.dumps([s, q['id'], q['stem'][-100:], q['choices'], q['correct']], ensure_ascii=False))
             for x in warn:
                 W[x] += 1
                 WL.append((s, q.get('id'), x))

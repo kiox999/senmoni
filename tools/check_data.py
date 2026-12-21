@@ -3,7 +3,7 @@
   python3 tools/check_data.py -v     注意（誤りではないが見直し候補）も一覧で出す
 誤り = 直すまでマージしない。注意 = 件数だけ表示。
 """
-import collections, re, sys
+import json, collections, re, sys
 from datalib import SUBJECTS, load, encyc_map, deep_name
 
 LETTERS = 'abcde'
@@ -111,7 +111,7 @@ def main():
             err, warn = check_question(q, emap)
             E += [(s, q.get('id'), x) for x in err]
             if warn:
-                print('REVIEW', json.dumps([s, q['id'], q['stem'][-100:], q['choices'], q['correct']], ensure_ascii=False))
+                print('REVIEW', json.dumps([s, q['id'], q['stem'][-125:], q['choices'], q['correct']], ensure_ascii=False))
             for x in warn:
                 W[x] += 1
                 WL.append((s, q.get('id'), x))

@@ -3678,6 +3678,8 @@ function studyList(){
     if(re ? re.test(body) : body.toLowerCase().indexOf(q) >= 0) rest.push(e);
   });
   if(!q) out.sort(encCompare);   /* 検索していないときは50音順（欧文が先） */
+  /* 名前がそのまま一致する項目を先頭に出す（「川崎病」で「不全型川崎病」より先に） */
+  if(q) out.sort(function(a, b){ return (b.n.toLowerCase() === q) - (a.n.toLowerCase() === q); });
   return q ? out.concat(rest) : out;
 }
 /* マウス／トラックパッドでも横に動かせるようにする */
@@ -3793,7 +3795,7 @@ function encBodyHtml(e, noQuiz){
   if(!noQuiz && e.kind !== 'drug' && ENCYC.indexOf(e) >= 0) h += encSaveBtn(e.n);
   if(e.rel && e.rel.length){
     var rl = e.rel.map(findDisease).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
-    if(rl.length) h += '<div class="enlabel">関連する疾患</div><div class="relrow">'
+    if(rl.length) h += '<div class="enlabel">関連項目</div><div class="relrow">'
        + rl.map(function(x){ return '<button type="button" class="tl relchip" data-tl="dis" data-tn="'+esc(x.n)+'">'+esc(x.n)+'</button>'; }).join('') + '</div>';
   }
   if(e.kind==='drug'){
@@ -4124,6 +4126,8 @@ document.addEventListener('click', function(ev){
   /* マーカーを引いた所は、マーカーの操作（色替え・消す・リンクを開く）を先に出す */
   if(ev.target.closest('mark.uhl')) return;
   ev.preventDefault(); ev.stopPropagation();
+  /* 事典の画面の「関連項目」は、カードを重ねずにその項目へ移る */
+  if(t.classList.contains('relchip') && view === 'study' && !t.closest('#refSheet')){ openEncInStudy(t.dataset.tn); return; }
   tlOpen(t.dataset.tl, t.dataset.tn, !!t.closest('#refSheet'));
 }, true);
 document.addEventListener('keydown', function(ev){
@@ -6096,7 +6100,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "3d4e7d56c93b";
+<script>window.BOARD_BUILD = "ef77012edc96";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

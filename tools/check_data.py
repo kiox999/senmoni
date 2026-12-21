@@ -107,12 +107,27 @@ def main():
             if n > 1:
                 E.append((s, i, '問題番号が重複'))
         byid = {q['id']: q for q in qs}
+        # 元データにも検査を行い、表示用の差分が古くなったら検出する。
+        if s == 'shouni':
+            tag = '<script type="application/json" id="pediatric-edits">'
+            edits = json.loads(HTML.split(tag, 1)[1].split('</script>', 1)[0])
+            for edit in edits:
+                i = edit['id']
+                q = byid[i]
+                if any(q[k] != edit[k] for k in ('choices', 'correct', 'stem') if k in edit):
+                    E.append((s, i, '表示用の修正と原文が一致しない'))
+                    continue
+                raw_errors, _ = check_question(q, emap)
+                E.extend((s, i, x) for x in raw_errors)
+                q['choices'] = edit['to']
+                if 'nextStem' in edit:
+                    q['stem'] = edit['nextStem']
+                print('PED', json.dumps([i, q.get('explanation'), q.get('notes')], ensure_ascii=False))
         for q in qs:
             err, warn = check_question(q, emap)
             E += [(s, q.get('id'), x) for x in err]
-            if warn:
-                print('REVIEW', json.dumps([s, q['id'], q['stem'][-125:], q['choices'], q['correct']], ensure_ascii=False))
             for x in warn:
+                print(s, q['id'], x)
                 W[x] += 1
                 WL.append((s, q.get('id'), x))
         per = collections.Counter(deep_name(q) for q in qs)

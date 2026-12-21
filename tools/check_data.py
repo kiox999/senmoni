@@ -3,7 +3,7 @@
   python3 tools/check_data.py -v     注意（誤りではないが見直し候補）も一覧で出す
 誤り = 直すまでマージしない。注意 = 件数だけ表示。
 """
-import collections, re, sys
+import json, collections, re, sys
 from datalib import SUBJECTS, load, encyc_map, deep_name
 
 LETTERS = 'abcde'
@@ -107,6 +107,21 @@ def main():
             if n > 1:
                 E.append((s, i, '問題番号が重複'))
         byid = {q['id']: q for q in qs}
+        # 元データにも検査を行い、表示用の差分が古くなったら検出する。
+        if s == 'shouni':
+            tag = '<script type="application/json" id="pediatric-edits">'
+            edits = json.loads(HTML.split(tag, 1)[1].split('</script>', 1)[0])
+            for edit in edits:
+                i = edit['id']
+                q = byid[i]
+                if any(q[k] != edit[k] for k in ('choices', 'correct', 'stem') if k in edit):
+                    E.append((s, i, '表示用の修正と原文が一致しない'))
+                    continue
+                raw_errors, _ = check_question(q, emap)
+                E.extend((s, i, x) for x in raw_errors)
+                q['choices'] = edit['to']
+                if 'nextStem' in edit:
+                    q['stem'] = edit['nextStem']
         for q in qs:
             err, warn = check_question(q, emap)
             E += [(s, q.get('id'), x) for x in err]

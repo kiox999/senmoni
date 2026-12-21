@@ -1528,6 +1528,16 @@ footer.tabs button{font-size:11px}
 <script>
 /* 表・箇条書きの描画は、科目ごとの画面と全科目の事典検索（ホーム側）の両方で使うので全体で共有する */
 /* 本文中のブロック記法：[TABLE]〜[/TABLE]（表）と [LIST]〜[/LIST]（箇条書き）。1節に複数あってもよい */
+/* 節見出しとして扱ってよい語か。12字までは従来どおり。13〜30字は、括弧が閉じていて括弧の外に読点を含まないものに限る
+   （「男女比約1：4」や文の途中の「：」を見出しと誤らないため） */
+function encLabelOk(l){
+  if(l.length <= 12) return true;
+  var o = (l.match(/[（(]/g) || []).length, c = (l.match(/[）)]/g) || []).length;
+  if(o !== c) return false;
+  var t = l, prev;
+  do { prev = t; t = t.replace(/[（(][^（）()]*[）)]/g, ''); } while(t !== prev);
+  return !/、/.test(t);   /* 括弧の外に読点があれば文の一部とみなす */
+}
 var BLOCK_RE = /\[(TABLE|LIST)\]([\s\S]*?)\[\/\1\]/g;
 /* 事典の並び順：英字・数字で始まる項目（欧文）を先にアルファベット順、続いて読み（k、ひらがな）の50音順。
    k はデータ側で tools/yomi.py がつける。k がない日本語名は、名前をそのまま読みとして使う（カタカナはひらがなにする） */
@@ -3631,9 +3641,10 @@ function encycSecs(body){
     return s.replace(/\u0000TBL(\d+)\u0000/g, function(_,i){ return guard[+i]; });
   };
   /* 表・箇条書きの直後（\u0000）も文の区切りとして扱う */
-  var out = [], re2 = /(?:^|。|\n|\u0000)([^。：:\n\u0000]{2,12})[：:]/g, ms = [], mm;
+  var out = [], re2 = /(?:^|。|\n|\u0000)([^。：:\n\u0000]{2,30})[：:]/g, ms = [], mm;
   /* 見出しは固定語に限らず、文頭または句点直後の短い語＋「：」を節見出しとして扱う */
   while((mm = re2.exec(body)) !== null){
+    if(!encLabelOk(mm[1])) continue;
     var off = mm[0].length - mm[1].length - 1;   /* 直前の「。」や改行の分 */
     ms.push({ label: mm[1], s: mm.index + off, e: re2.lastIndex });
   }
@@ -6100,7 +6111,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "9e6ad2c10c3e";
+<script>window.BOARD_BUILD = "0b3dc3b83201";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>
@@ -6372,8 +6383,9 @@ function xSecs(body){
   var guard = [];
   body = body.replace(/\[(TABLE|LIST)\][\s\S]*?\[\/\1\]/g, function(t){ guard.push(t); return '\u0000TBL' + (guard.length-1) + '\u0000'; });
   var restore = function(x){ return x.replace(/\u0000TBL(\d+)\u0000/g, function(_,i){ return guard[+i]; }); };
-  var out = [], re2 = /(?:^|。|\n|\u0000)([^。：:\n\u0000]{2,12})[：:]/g, ms = [], mm;
+  var out = [], re2 = /(?:^|。|\n|\u0000)([^。：:\n\u0000]{2,30})[：:]/g, ms = [], mm;
   while((mm = re2.exec(body)) !== null){
+    if(!encLabelOk(mm[1])) continue;
     var off = mm[0].length - mm[1].length - 1;
     ms.push({ label: mm[1], s: mm.index + off, e: re2.lastIndex });
   }

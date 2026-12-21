@@ -122,12 +122,10 @@ def main():
                 q['choices'] = edit['to']
                 if 'nextStem' in edit:
                     q['stem'] = edit['nextStem']
-                print('PED', json.dumps([i, q.get('explanation'), q.get('notes')], ensure_ascii=False))
         for q in qs:
             err, warn = check_question(q, emap)
             E += [(s, q.get('id'), x) for x in err]
             for x in warn:
-                print(s, q['id'], x)
                 W[x] += 1
                 WL.append((s, q.get('id'), x))
         per = collections.Counter(deep_name(q) for q in qs)

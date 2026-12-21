@@ -2072,7 +2072,10 @@ function formatDeepdive(text){
     }
   }
   /* 事典の項目の本文は、マーカーを引ける枠（data-hl＝項目名）で包む */
-  return html + (title ? hlWrap(title, body) + hlBar(title) + encSaveBtn(title) : body);
+  /* 解説の関連知識にも、事典と同じ「関連項目」を出す */
+  var ent = null;
+  if(title) for(var k=0;k<ENCYC.length;k++){ if(ENCYC[k].n === title){ ent = ENCYC[k]; break; } }
+  return html + (title ? hlWrap(title, body) + hlBar(title) + encSaveBtn(title) + encRelHtml(ent) : body);
 }
 /* ---------- マーカー（関連知識・事典の本文に引く蛍光ペン） ----------
    本文の文字を選ぶと画面下に「マーカーを引く」が出る。引いた所をタップすると消せる。
@@ -3787,6 +3790,14 @@ function studyChipsSync(){
 function childrenOf(name){
   return studyTab==='dis' ? ENCYC.filter(function(x){ return x.p === name; }) : [];
 }
+/* 事典の「関連項目」：押すと、事典の画面ではその項目へ移り、演習中はカードで開く */
+function encRelHtml(e){
+  if(!e || !e.rel || !e.rel.length) return '';
+  var rl = e.rel.map(findDisease).filter(function(x, i, a){ return x && x !== e && a.indexOf(x) === i; });
+  if(!rl.length) return '';
+  return '<div class="enlabel">関連項目</div><div class="relrow">'
+     + rl.map(function(x){ return '<button type="button" class="tl relchip" data-tl="dis" data-tn="'+esc(x.n)+'">'+esc(x.n)+'</button>'; }).join('') + '</div>';
+}
 /* 本文（節見出し＋表・箇条書き）。noQuiz は用語カードの中など、演習を始めるボタンを出さない場所で使う */
 function encBodyHtml(e, noQuiz){
   var h = '';
@@ -3804,11 +3815,7 @@ function encBodyHtml(e, noQuiz){
   });
   h += '</div>' + hlBar(e.n);
   if(!noQuiz && e.kind !== 'drug' && ENCYC.indexOf(e) >= 0) h += encSaveBtn(e.n);
-  if(e.rel && e.rel.length){
-    var rl = e.rel.map(findDisease).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
-    if(rl.length) h += '<div class="enlabel">関連項目</div><div class="relrow">'
-       + rl.map(function(x){ return '<button type="button" class="tl relchip" data-tl="dis" data-tn="'+esc(x.n)+'">'+esc(x.n)+'</button>'; }).join('') + '</div>';
-  }
+  h += encRelHtml(e);
   if(e.kind==='drug'){
     var m = /^(\d{4})-(\d{2})$/.exec(e.chk || '');
     h += '<div class="chkline">'+(m ? '内容を確認した時期：'+m[1]+'年'+parseInt(m[2],10)+'月。' : '')+'実際の投与は最新の添付文書で確認してください。</div>';
@@ -6111,7 +6118,7 @@ window.BOARD_BACK = function(){
     <div class="dlgbtns"><button type="button" id="dlgCancel" class="dlgbtn">キャンセル</button><button type="button" id="dlgOk" class="dlgbtn ok">OK</button></div>
   </div>
 </div>
-<script>window.BOARD_BUILD = "7802694885a0";
+<script>window.BOARD_BUILD = "4db91b3f979b";
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script>

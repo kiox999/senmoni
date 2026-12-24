@@ -27,7 +27,9 @@ import { createPush } from './push.js';
     store: store, transport: transport,
     engineOn: function () { return !!window.BOARD_ENGINE_ON; },
     reload: function () { location.reload(); },
-    ask: function (kind, info) { return ui.ask(kind, info); }
+    ask: function (kind, info) { return ui.ask(kind, info); },
+    /* 工房トップの引き継ぎ（/common/ksync.js）を、このアカウントで使っているか */
+    agreed: function (uid) { try { return !!localStorage.getItem('koubou-share') && localStorage.getItem('koubou-owner') === uid; } catch (e) { return false; } }
   });
 
   function takeInteractive() {

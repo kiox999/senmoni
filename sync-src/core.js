@@ -81,7 +81,9 @@ export function createSync(deps) {
       /* 初回ログイン、または別アカウントでのログイン */
       var hasData = store.hasData();
       if (hasData) {
-        var choice = await deps.ask(owner ? 'other-account' : 'first-merge', { email: user.email || '' });
+        /* 工房トップの「引き継ぎ」でログイン済みなら、アプリごとに聞き直さず合わせる */
+        var agreed = !owner && !interactive && !!deps.agreed && deps.agreed(user.uid);
+        var choice = agreed ? 'merge' : await deps.ask(owner ? 'other-account' : 'first-merge', { email: user.email || '' });
         if (choice === 'cancel') { await transport.signOut(); return; }
         if (choice === 'discard') store.wipe();
       }

@@ -31,20 +31,34 @@ function fakeCloud() {
 function device(cloud, opts = {}) {
   const ls = fakeLS();
   const store = createStore(ls);
-  let engineOn = false, reloaded = 0, answer = opts.answer || 'merge';
+  let engineOn = false, reloaded = 0, asked = 0, answer = opts.answer || 'merge';
   const sync = createSync({
     store, transport: cloud.transportFor(), engineOn: () => engineOn,
-    reload: () => { reloaded++; }, ask: async () => answer
+    reload: () => { reloaded++; }, ask: async () => { asked++; return answer; }, agreed: opts.agreed
   });
   return {
     ls, store, sync,
-    get reloaded() { return reloaded; }, setEngine(v) { engineOn = v; }, setAnswer(a) { answer = a; },
+    get reloaded() { return reloaded; }, get asked() { return asked; }, setEngine(v) { engineOn = v; }, setAnswer(a) { answer = a; },
     setLocal(key, obj) { ls.setItem(key, JSON.stringify(obj)); },
     getLocal(key) { return JSON.parse(ls.getItem(key)); }
   };
 }
 const U = { uid: 'u1', email: 'a@example.com' };
 const entry = (seen, last) => ({ seen, ok: seen, ng: 0, due: 0, ival: 1, last, lastOk: true, bm: 0 });
+
+await t('工房トップで引き継ぎ済みなら確認せずに合わせる。ほかのアカウントなら確認する', async () => {
+  const cloud = fakeCloud();
+  const A = device(cloud), B = device(cloud, { agreed: (u) => u === 'u1' });
+  A.setLocal('board-global-v1', { xp: 300, xpTotal: 300 });
+  await A.sync.onAuth(U, false);
+  assert.equal(A.asked, 1);
+  B.setLocal('board-global-v1', { xp: 50, xpTotal: 50 });
+  await B.sync.onAuth(U, false);
+  assert.equal(B.asked, 0);
+  assert.equal(B.getLocal('board-global-v1').xp, 350);
+  await B.sync.onAuth({ uid: 'u2', email: 'b@example.com' }, false);
+  assert.equal(B.asked, 1);
+});
 
 await t('端末Aで初回ログイン → クラウドに上がり、2台目で合算されて反映される', async () => {
   const cloud = fakeCloud();
